@@ -1,0 +1,16 @@
+[package]
+name = "quibble-native"
+description = "Things only a native host can do: HTTP without CORS, files on disk, Google sign-in, memory detection."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+quibble-core = { path = "../quibble-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.2"

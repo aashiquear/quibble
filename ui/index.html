@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quibble</title>
+  <link rel="icon" href="assets/quibble.svg">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+  <header class="top">
+    <img src="assets/quibble.svg" alt="" width="40" height="40">
+    <div class="brand"><strong>Quibble</strong><span class="muted small" id="tagline">Your slightly fussy writing librarian</span></div>
+    <button class="icon" id="open-notebook" title="Open notebook" aria-label="Open notebook">📓</button>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="write">Write</button>
+    <button role="tab" data-tab="check">Check</button>
+    <button role="tab" data-tab="ideas">Ideas</button>
+    <button role="tab" data-tab="habits">Habits</button>
+    <button role="tab" data-tab="settings">Settings</button>
+    <button role="tab" data-tab="help">Help</button>
+  </nav>
+
+  <main>
+    <div class="notice" id="welcome" hidden>
+      <strong>Welcome!</strong> Spelling and grammar already work. To unlock rewrites, drafts and the deep check, connect an AI model — it takes two minutes.
+      <div class="row" style="margin-top:.5rem"><button class="primary" id="welcome-setup">Set up AI</button><button id="welcome-help">Quick help</button><button class="link" id="welcome-skip">Not now</button></div>
+    </div>
+
+    <!-- ───────────── Write ───────────── -->
+    <section id="tab-write" role="tabpanel" hidden>
+      <div class="card">
+        <label for="w-prompt">What do you need written?</label>
+        <textarea id="w-prompt" rows="4" placeholder="e.g. A polite email asking my landlord to fix the heating before Friday"></textarea>
+        <div class="row" style="margin-top:.6rem">
+          <div class="grow"><label for="w-kind">Format</label>
+            <select id="w-kind"><option value="">Anything</option><option>Email</option><option>Chat message</option><option>Article</option><option>Essay</option><option>Report</option><option>Cover letter</option><option>Social post</option><option>Speech</option><option>Story</option></select></div>
+          <div class="grow"><label for="w-tone">Tone</label><select id="w-tone"></select></div>
+          <div class="grow"><label for="w-length">Length</label>
+            <select id="w-length"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long</option></select></div>
+        </div>
+        <label>Sources <span class="muted" style="font-weight:400">— optional: the draft will be based on them</span></label>
+        <div class="row">
+          <button id="w-add-file">📎 Add files</button>
+          <input type="file" id="w-file" multiple hidden accept=".docx,.pdf,.md,.markdown,.txt,.html,.htm,.csv">
+          <input class="grow" id="w-url" type="url" inputmode="url" placeholder="…or paste a web address and press Enter" aria-label="Web address to use as a source">
+        </div>
+        <div class="row" id="w-sources" style="margin-top:.5rem"></div>
+        <div class="row end"><button id="w-outline">Outline first</button><button class="primary" id="w-draft">Write draft</button></div>
+      </div>
+
+      <div class="card" id="w-result" hidden>
+        <div class="row" id="w-versions" role="tablist" aria-label="Versions"></div>
+        <textarea id="w-output" rows="12" aria-label="Draft"></textarea>
+        <div class="row" style="margin-top:.6rem">
+          <button id="w-copy">Copy</button>
+          <button id="w-save">Save to device</button>
+          <button id="w-drive">Save to Google Drive</button>
+          <button id="w-to-notebook">Send to notebook</button>
+          <button id="w-check">Check it</button>
+        </div>
+        <label>Try another tone</label>
+        <div class="row" id="w-tones"></div>
+      </div>
+    </section>
+
+    <!-- ───────────── Check ───────────── -->
+    <section id="tab-check" role="tabpanel" hidden>
+      <div class="notice" id="c-selection" hidden></div>
+      <div class="split">
+        <div class="card editor-card">
+          <div class="row">
+            <button id="c-open">📂 Open file</button>
+            <input type="file" id="c-file" hidden accept=".docx,.pdf,.md,.markdown,.txt,.html,.htm">
+            <button id="c-fix-all">Fix all</button>
+            <button id="c-deep" title="Ask your AI model for a careful proofread">✨ Deep check</button>
+            <select id="c-rewrite" aria-label="Rewrite in a tone" style="width:auto"></select>
+            <span class="grow"></span>
+            <button class="icon" id="c-copy" title="Copy text" aria-label="Copy text">⧉</button>
+            <button class="icon" id="c-save" title="Save to device" aria-label="Save to device">⤓</button>
+            <button class="icon" id="c-clear" title="Clear" aria-label="Clear">✕</button>
+          </div>
+          <div id="c-editor" class="editor" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Text to check" data-placeholder="Type or paste here, or open a Word, PDF, Markdown or text file…"></div>
+          <div class="muted small" id="c-file-note"></div>
+        </div>
+
+        <aside class="scores">
+          <div class="card score-card">
+            <div class="ring" id="c-ring" style="--v:0"><span id="c-score">–</span></div>
+            <div>
+              <div id="c-verdict"><strong>Nothing to check yet</strong></div>
+              <div class="row small" id="c-counts"></div>
+            </div>
+          </div>
+          <div class="card" id="c-issues-card" hidden><h3>Suggestions</h3><div id="c-issues"></div></div>
+          <div class="card"><h3>Tone</h3><div id="c-tones" class="bars"></div></div>
+          <div class="card"><h3>Readability</h3><div id="c-read"></div></div>
+          <div class="card"><h3>AI-likeness</h3><div id="c-ai"></div></div>
+          <div class="card"><h3>Words</h3><div id="c-stats"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───────────── Ideas ───────────── -->
+    <section id="tab-ideas" role="tabpanel" hidden>
+      <div class="card">
+        <label for="i-topic">Stuck? Give me a topic</label>
+        <div class="row">
+          <input class="grow" id="i-topic" placeholder="e.g. my first year of beekeeping">
+          <select id="i-kind" style="width:auto" aria-label="Kind of writing"><option value="">Any format</option><option>blog post</option><option>essay</option><option>short story</option><option>newsletter</option><option>talk</option><option>social post</option><option>journal entry</option></select>
+          <button class="primary" id="i-go">Get ideas</button>
+        </div>
+        <p class="muted small">No AI connected? Press the button anyway — Quibble keeps a drawer of prompts that need no model.</p>
+      </div>
+      <div id="i-list" class="idea-grid"></div>
+    </section>
+
+    <!-- ───────────── Habits ───────────── -->
+    <section id="tab-habits" role="tabpanel" hidden><div id="h-body"></div></section>
+
+    <!-- ───────────── Settings ───────────── -->
+    <section id="tab-settings" role="tabpanel" hidden>
+      <div class="card">
+        <h2>AI model</h2>
+        <label for="s-provider">Provider</label>
+        <select id="s-provider">
+          <option value="ollama">Ollama — on this computer, or Ollama cloud</option>
+          <option value="openai">OpenAI-compatible API (OpenAI, OpenRouter, Groq, LM Studio…)</option>
+          <option value="anthropic">Anthropic (Claude API)</option>
+        </select>
+        <label for="s-base">Server address</label>
+        <input id="s-base" placeholder="">
+        <div id="s-key-wrap"><label for="s-key">API key</label><input id="s-key" type="password" autocomplete="off" placeholder="Stored on this device only"></div>
+        <label for="s-model">Model</label>
+        <div class="row"><input class="grow" id="s-model" list="s-models" placeholder="e.g. gemma4:12b"><datalist id="s-models"></datalist><button id="s-refresh">List models</button><button class="primary" id="s-test">Test connection</button></div>
+        <div class="muted small" id="s-status"></div>
+
+        <h3 style="margin-top:1.2rem">Which Ollama model should I use?</h3>
+        <div class="row">
+          <div class="grow"><label for="s-ram">Memory (RAM), GB</label><input id="s-ram" type="number" min="0" max="1024" inputmode="numeric"></div>
+          <div class="grow"><label for="s-vram">Graphics memory, GB <span class="muted" style="font-weight:400">(0 if unsure)</span></label><input id="s-vram" type="number" min="0" max="512" inputmode="numeric"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="s-cloud"> I'd rather use a cloud model than download one</label>
+        <div class="row end"><button id="s-recommend">Recommend a model</button></div>
+        <div id="s-reco"></div>
+      </div>
+
+      <div class="card">
+        <h2>Checking</h2>
+        <label class="check"><input type="checkbox" id="s-live"> Check spelling and grammar as I type</label>
+        <label class="check"><input type="checkbox" id="s-picky"> Picky mode — also flag filler words, passive voice and long sentences</label>
+        <label class="check"><input type="checkbox" id="s-autodeep"> Run the AI deep check automatically when I pause <span class="muted">(uses your model on everything you type in checked boxes)</span></label>
+        <label for="s-dict">Personal dictionary <span class="muted" style="font-weight:400">— one word per line</span></label>
+        <textarea id="s-dict" rows="4"></textarea>
+        <div id="s-rules"></div>
+        <div id="s-blocked-wrap" hidden><label for="s-blocked">Never check on these sites <span class="muted" style="font-weight:400">— one domain per line</span></label><textarea id="s-blocked" rows="3" placeholder="bank.example.com"></textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>Appearance</h2>
+        <label for="s-theme">Theme</label>
+        <select id="s-theme"><option value="system">Match my system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        <label for="s-opacity">Pop-up transparency <span class="muted" id="s-opacity-val" style="font-weight:400"></span></label>
+        <input id="s-opacity" type="range" min="0.55" max="1" step="0.01">
+      </div>
+
+      <div class="card">
+        <h2>Google Drive</h2>
+        <p class="muted">Save drafts and keep notebooks in sync across your devices. Quibble can only see files it creates.</p>
+        <label for="s-gid">Your Google OAuth client ID</label>
+        <input id="s-gid" placeholder="1234567890-abc….apps.googleusercontent.com" autocomplete="off">
+        <div id="s-gsecret-wrap"><label for="s-gsecret">Client secret <span class="muted" style="font-weight:400">(desktop app client only)</span></label><input id="s-gsecret" type="password" autocomplete="off"></div>
+        <p class="muted small" id="s-ghint"></p>
+        <div class="row"><button class="primary" id="s-gconnect">Connect Google Drive</button><span id="s-gstatus" class="muted"></span></div>
+      </div>
+
+      <div class="card"><h2>About</h2><p id="s-about" class="muted"></p></div>
+    </section>
+
+    <!-- ───────────── Help ───────────── -->
+    <section id="tab-help" role="tabpanel" hidden><div id="help-body"></div></section>
+  </main>
+  <script type="module" src="js/studio.js"></script>
+</body>
+</html>

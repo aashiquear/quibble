@@ -1,0 +1,10 @@
+/* Quibble's underlines. Painted with the CSS Custom Highlight API: no page DOM is changed. */
+::highlight(quibble-spelling) { text-decoration: underline wavy #c9523a; text-decoration-thickness: 1.5px; text-underline-offset: 3px; background-color: rgb(201 82 58 / 0.08); }
+::highlight(quibble-grammar),
+::highlight(quibble-punctuation) { text-decoration: underline wavy #c2921a; text-decoration-thickness: 1.5px; text-underline-offset: 3px; background-color: rgb(194 146 26 / 0.1); }
+::highlight(quibble-clarity),
+::highlight(quibble-style) { text-decoration: underline wavy #4f8a5b; text-decoration-thickness: 1.5px; text-underline-offset: 3px; background-color: rgb(79 138 91 / 0.08); }
+
+/* the invisible mirror laid over <textarea>/<input> so the same highlights can be drawn there */
+quibble-mirror { display: block !important; visibility: visible !important; }
+quibble-mirror > div { color: transparent !important; margin: 0 !important; padding: 0 !important; }

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Quibble the librarian">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe8c4"/>
+      <stop offset="1" stop-color="#b9cf9c"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <!-- bookshelf hint -->
+    <g opacity=".35">
+      <rect x="0" y="118" width="512" height="10" fill="#7d9a63"/>
+      <rect x="34" y="40" width="26" height="78" rx="4" fill="#e3c75a"/>
+      <rect x="64" y="52" width="20" height="66" rx="4" fill="#7d9a63"/>
+      <rect x="88" y="34" width="30" height="84" rx="4" fill="#f4efd6"/>
+      <rect x="394" y="44" width="24" height="74" rx="4" fill="#f4efd6"/>
+      <rect x="422" y="30" width="30" height="88" rx="4" fill="#7d9a63"/>
+      <rect x="456" y="56" width="22" height="62" rx="4" fill="#e3c75a"/>
+    </g>
+
+    <!-- cardigan and shoulders -->
+    <path d="M70 512c0-92 78-140 186-140s186 48 186 140z" fill="#5f7f52"/>
+    <path d="M256 372l-58 26 58 114 58-114z" fill="#fbf6df"/>
+    <!-- bow tie: mustard, slightly crooked -->
+    <g transform="rotate(-6 256 404)">
+      <path d="M256 404l-50-26v52zM256 404l50-26v52z" fill="#dcb53a"/>
+      <circle cx="256" cy="404" r="13" fill="#c49a22"/>
+    </g>
+    <path d="M150 512c6-40 22-68 48-88M362 512c-6-40-22-68-48-88" stroke="#4c6842" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+    <!-- hair: silver, big bun with a pencil through it -->
+    <circle cx="256" cy="96" r="58" fill="#d9dcd3"/>
+    <path d="M222 78c18-18 50-18 68 0M214 104c24-20 60-20 84 0" stroke="#b9beb1" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g transform="rotate(-28 256 96)">
+      <rect x="150" y="89" width="196" height="14" rx="3" fill="#e9bf3c"/>
+      <path d="M346 89l26 7-26 7z" fill="#f2dcb0"/>
+      <path d="M362 93.200l10 2.8-10 2.800z" fill="#4a4a44"/>
+      <rect x="150" y="89" width="20" height="14" rx="3" fill="#e58f8f"/>
+      <rect x="170" y="89" width="8" height="14" fill="#c9cdc2"/>
+    </g>
+    <path d="M118 262c-8-96 46-158 138-158s146 62 138 158c-18-52-48-84-138-84s-120 32-138 84z" fill="#e4e7de"/>
+
+    <!-- ears, face -->
+    <circle cx="126" cy="274" r="24" fill="#f1cfae"/>
+    <circle cx="386" cy="274" r="24" fill="#f1cfae"/>
+    <ellipse cx="256" cy="270" rx="128" ry="122" fill="#f8dcc0"/>
+    <path d="M132 232c20-52 62-74 124-74s104 22 124 74c-30-34-70-46-124-46s-94 12-124 46z" fill="#e4e7de"/>
+    <circle cx="176" cy="318" r="22" fill="#f3a9a0" opacity=".55"/>
+    <circle cx="336" cy="318" r="22" fill="#f3a9a0" opacity=".55"/>
+
+    <!-- eyebrows: one sceptically raised -->
+    <path d="M168 216c16-20 44-24 62-10" stroke="#aeb3a6" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M284 226c20-10 44-8 60 4" stroke="#aeb3a6" stroke-width="12" fill="none" stroke-linecap="round"/>
+
+    <!-- eyes peering over the glasses -->
+    <ellipse cx="204" cy="254" rx="11" ry="13" fill="#3b4636"/>
+    <ellipse cx="312" cy="258" rx="11" ry="10" fill="#3b4636"/>
+    <circle cx="208" cy="249" r="4" fill="#fff"/>
+    <circle cx="316" cy="254" r="3.5" fill="#fff"/>
+
+    <!-- half-moon glasses, slid down the nose, with a bead chain -->
+    <g fill="#ffffff" fill-opacity=".38" stroke="#4c6842" stroke-width="9" stroke-linejoin="round">
+      <path d="M156 274h92c0 36-20 56-46 56s-46-20-46-56z"/>
+      <path d="M264 274h92c0 36-20 56-46 56s-46-20-46-56z"/>
+    </g>
+    <path d="M248 280q8-8 16 0" stroke="#4c6842" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M156 280c-30 6-44 40-40 92M356 280c30 6 44 40 40 92" stroke="#dcb53a" stroke-width="5" fill="none" stroke-dasharray="1 11" stroke-linecap="round"/>
+
+    <!-- nose and a knowing smirk -->
+    <path d="M256 292c-10 20-12 34 2 38" stroke="#dba983" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M218 354c22 16 56 14 78-10" stroke="#8a4f45" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M296 344c6-2 10 0 12 4" stroke="#8a4f45" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+    <!-- raised finger: "one small correction, dear" -->
+    <g transform="rotate(8 420 420)">
+      <rect x="402" y="330" width="34" height="110" rx="17" fill="#f8dcc0" stroke="#e2bd98" stroke-width="4"/>
+      <path d="M408 344h22" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <circle cx="424" cy="456" r="42" fill="#f8dcc0" stroke="#e2bd98" stroke-width="4"/>
+      <path d="M374 512c0-36 20-60 50-60s50 24 50 60z" fill="#5f7f52"/>
+    </g>
+    <!-- a tick of approval -->
+    <circle cx="96" cy="424" r="46" fill="#fbf6df"/>
+    <path d="M74 426l16 16 30-36" stroke="#5f7f52" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

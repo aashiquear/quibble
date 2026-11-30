@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quibble Notebook</title>
+  <link rel="icon" href="assets/quibble.svg">
+  <link rel="stylesheet" href="vendor/Temml-Local.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/notebook.css">
+</head>
+<body>
+<div class="nb">
+  <!-- ───────── left rail: notebooks → chapters → pages ───────── -->
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <a href="index.html" id="home" title="Back to Quibble"><img src="assets/quibble.svg" width="34" height="34" alt="Quibble"></a>
+      <select id="nb-select" aria-label="Notebook"></select>
+      <button class="icon" id="nb-new" title="New notebook" aria-label="New notebook">＋</button>
+      <button class="icon" id="nb-menu" title="Notebook options" aria-label="Notebook options">⋯</button>
+    </div>
+    <input id="nb-search" type="search" placeholder="Search this notebook…" aria-label="Search this notebook">
+    <div id="nb-hits" hidden></div>
+    <div id="nb-tree">
+      <div class="rail-label"><span>Chapters</span><button class="link" id="sec-add">＋ Add</button></div>
+      <ul id="sec-list" class="list"></ul>
+      <div class="rail-label"><span>Pages</span><button class="link" id="page-add">＋ Add</button></div>
+      <ul id="page-list" class="list"></ul>
+    </div>
+    <div class="rail-foot">
+      <span id="save-status" class="small muted" role="status">Saved</span>
+      <button class="link small" id="open-tab" hidden>Open in a tab ↗</button>
+    </div>
+  </aside>
+
+  <section class="work">
+    <!-- ───────── toolbar ───────── -->
+    <div class="toolbar" role="toolbar" aria-label="Notebook tools">
+      <div class="group">
+        <button class="icon" id="rail-toggle" title="Show or hide the page list" aria-label="Show or hide the page list">☰</button>
+        <button class="icon mode on" data-mode="type" title="Type" aria-label="Type">⌨️</button>
+        <button class="icon mode" data-mode="draw" title="Draw" aria-label="Draw">🖊️</button>
+        <button class="icon mode" data-mode="move" title="Arrange stickers, notes and images" aria-label="Arrange">✋</button>
+      </div>
+
+      <div class="group" id="g-text">
+        <select id="f-block" aria-label="Paragraph style" style="width:auto"><option value="p">Text</option><option value="h1">Heading</option><option value="h2">Subheading</option><option value="blockquote">Quote</option></select>
+        <button class="icon" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+        <button class="icon" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+        <button class="icon" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+        <button class="icon" data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+        <button class="icon" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">•≡</button>
+        <button class="icon" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1≡</button>
+        <button class="icon" data-cmd="justifyLeft" title="Align left" aria-label="Align left">⇤</button>
+        <button class="icon" data-cmd="justifyCenter" title="Centre" aria-label="Centre">↔</button>
+        <button class="icon" data-cmd="justifyRight" title="Align right" aria-label="Align right">⇥</button>
+        <input type="color" id="f-color" value="#2b3442" title="Text colour" aria-label="Text colour">
+        <button class="icon" id="f-mark" title="Highlight" aria-label="Highlight"><mark>ab</mark></button>
+        <button class="icon" data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">⌫</button>
+      </div>
+
+      <div class="group" id="g-draw" hidden>
+        <button class="icon tool on" data-tool="pen" title="Pen" aria-label="Pen">✒️</button>
+        <button class="icon tool" data-tool="pencil" title="Pencil" aria-label="Pencil">✏️</button>
+        <button class="icon tool" data-tool="highlighter" title="Highlighter" aria-label="Highlighter">🖍️</button>
+        <button class="icon tool" data-tool="eraser" title="Eraser" aria-label="Eraser">🧽</button>
+        <span id="swatches" class="swatches"></span>
+        <input type="range" id="ink-width" min="1" max="12" step="0.5" value="3" title="Thickness" aria-label="Thickness" style="width:90px">
+        <button class="icon" id="ink-undo" title="Undo stroke" aria-label="Undo stroke">↶</button>
+        <button class="icon" id="ink-redo" title="Redo stroke" aria-label="Redo stroke">↷</button>
+        <label class="check small" title="Turn off to rest your palm while using a stylus"><input type="checkbox" id="finger" checked> Finger draws</label>
+      </div>
+
+      <div class="group">
+        <button class="icon" id="in-image" title="Insert image" aria-label="Insert image">🖼️</button>
+        <button class="icon" id="in-sticky" title="Sticky note" aria-label="Sticky note">🗒️</button>
+        <button class="icon" id="in-sticker" title="Sticker" aria-label="Sticker">⭐</button>
+        <button class="icon" id="in-math" title="Maths (LaTeX)" aria-label="Maths">∑</button>
+        <button class="icon" id="in-symbol" title="Symbol" aria-label="Symbol">Ω</button>
+        <input type="file" id="image-file" accept="image/*" hidden>
+      </div>
+
+      <div class="group">
+        <select id="paper-kind" aria-label="Paper" style="width:auto">
+          <option value="ruled">Ruled</option><option value="graph">Graph</option><option value="dotted">Dotted</option><option value="cornell">Cornell</option><option value="legal">Legal pad</option><option value="blank">Blank</option>
+        </select>
+        <label class="inline small" title="Distance between lines. Text follows it.">Line gap <input type="range" id="paper-gap" min="18" max="64" step="1" style="width:90px"><output id="paper-gap-out"></output></label>
+        <select id="paper-color" aria-label="Paper colour" style="width:auto"><option value="cream">Cream</option><option value="white">White</option><option value="sage">Sage</option><option value="butter">Butter</option><option value="slate">Slate (dark)</option></select>
+      </div>
+
+      <div class="group">
+        <button class="icon on" id="check-toggle" title="Spelling and grammar underlines" aria-label="Spelling and grammar underlines" aria-pressed="true">✓</button>
+        <button id="assist-toggle" title="Writing assistant">✨ Assistant</button>
+      </div>
+    </div>
+
+    <div class="stage-row">
+      <div class="stage" id="stage">
+        <div class="sheet" id="sheet">
+          <input id="page-title" class="page-title" aria-label="Page title" placeholder="Page title">
+          <div id="editor" class="nb-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page text"></div>
+          <div id="items" class="items"></div>
+          <canvas id="ink" class="ink"></canvas>
+        </div>
+      </div>
+
+      <!-- ───────── assistant drawer ───────── -->
+      <aside class="assistant" id="assistant" hidden>
+        <h3>✨ Writing assistant</h3>
+        <label for="a-prompt">Prompt</label>
+        <textarea id="a-prompt" rows="3" placeholder="What should this page say? Or a topic you want ideas for."></textarea>
+        <div class="row" style="margin-top:.5rem"><button class="primary" id="a-draft">Draft</button><button id="a-ideas">Ideas</button><button id="a-outline">Outline</button></div>
+        <label for="a-tone">Selected text</label>
+        <div class="row"><select id="a-tone" class="grow"></select><button id="a-rewrite">Rewrite</button></div>
+        <div class="row" style="margin-top:.5rem"><button id="a-deep">✨ Deep check this page</button></div>
+        <div id="a-out" hidden>
+          <label>Result</label>
+          <div id="a-text" class="a-text"></div>
+          <div class="row" style="margin-top:.5rem"><button class="primary" id="a-insert">Insert at cursor</button><button id="a-copy">Copy</button></div>
+        </div>
+        <div id="a-score" class="small muted" style="margin-top:1rem"></div>
+      </aside>
+    </div>
+  </section>
+</div>
+<script src="vendor/temml.min.js"></script>
+<script type="module" src="js/notebook.js"></script>
+</body>
+</html>

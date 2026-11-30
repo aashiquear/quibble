@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quibble</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    html, body { background: transparent; height: 100%; overflow: hidden; }
+    .pop { height: calc(100% - 12px); margin: 6px; display: flex; flex-direction: column; gap: .5rem; padding: .8rem .9rem; border-radius: 16px; border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) calc(var(--popup-opacity) * 100%), transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 4px 18px rgb(30 40 20 / .3); }
+    .head { display: flex; align-items: center; gap: .6rem; -webkit-app-region: drag; cursor: grab; }
+    .head img { border-radius: 8px; }
+    .head button { -webkit-app-region: no-drag; margin-left: auto; }
+    #text { flex: 1; min-height: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--border); border-radius: 10px; padding: .6rem .7rem; font: 1rem/1.55 var(--serif); outline: none; }
+    #tones { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; flex: none; }
+    #tones button { white-space: nowrap; font-size: .88rem; min-height: 30px; padding: .2em .7em; }
+    del { color: var(--u-spelling); } ins { color: var(--primary-strong); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="pop" role="dialog" aria-label="Quibble">
+    <div class="head" data-tauri-drag-region>
+      <img src="assets/quibble.svg" width="28" height="28" alt="">
+      <div><strong id="title">Quibble</strong><div class="muted small" id="sub"></div></div>
+      <button class="icon" id="close" title="Close (Esc)" aria-label="Close">✕</button>
+    </div>
+    <div id="text" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Suggested text"></div>
+    <div id="tones"></div>
+    <div class="row">
+      <button class="primary" id="replace">Replace</button>
+      <button id="copy">Copy</button>
+      <button id="original" class="link">Show original</button>
+    </div>
+  </div>
+  <script type="module" src="js/overlay.js"></script>
+</body>
+</html>

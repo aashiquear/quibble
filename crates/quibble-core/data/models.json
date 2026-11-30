@@ -1,0 +1,16 @@
+{
+  "updated": "2026-11-29",
+  "note": "Snapshot of the Ollama library taken from public round-ups on the date above. Tags and sizes change often: run `ollama list` and check https://ollama.com/library, then edit this file (it is the only place the recommender reads).",
+  "models": [
+    { "tag": "llama3.2:3b", "label": "Llama 3.2 3B", "where": "local", "download_gb": 2.0, "min_ram_gb": 6, "min_vram_gb": 4, "quality": 1, "speed": 5, "notes": "Tiny and fast. Fine for rewrites of short messages; deep-check JSON can be unreliable." },
+    { "tag": "gemma4:e4b", "label": "Gemma 4 E4B", "where": "local", "download_gb": 6.6, "min_ram_gb": 12, "min_vram_gb": 8, "quality": 2, "speed": 4, "notes": "Best small all-rounder for laptops; good grammar fixes." },
+    { "tag": "qwen3.5:9b", "label": "Qwen 3.5 9B", "where": "local", "download_gb": 7.0, "min_ram_gb": 12, "min_vram_gb": 8, "quality": 2, "speed": 4, "notes": "Strong instruction-following and structured (JSON) output; good multilingual." },
+    { "tag": "gemma4:12b", "label": "Gemma 4 12B", "where": "local", "download_gb": 8.0, "min_ram_gb": 16, "min_vram_gb": 12, "quality": 3, "speed": 3, "notes": "The sweet spot for Quibble: reliable deep checks and natural rewrites on a 16 GB machine." },
+    { "tag": "gpt-oss:20b", "label": "gpt-oss 20B", "where": "local", "download_gb": 14, "min_ram_gb": 24, "min_vram_gb": 16, "quality": 3, "speed": 2, "notes": "Reasoning model; careful edits, slower. Set thinking to low/off for live checking." },
+    { "tag": "mistral-small:24b", "label": "Mistral Small 24B", "where": "local", "download_gb": 14, "min_ram_gb": 24, "min_vram_gb": 16, "quality": 3, "speed": 2, "notes": "Very good prose and European languages." },
+    { "tag": "qwen3.8:27b", "label": "Qwen 3.8 27B", "where": "local", "download_gb": 18, "min_ram_gb": 32, "min_vram_gb": 24, "quality": 4, "speed": 2, "notes": "Long documents and precise instruction-following." },
+    { "tag": "gemma4:31b", "label": "Gemma 4 31B", "where": "local", "download_gb": 20, "min_ram_gb": 32, "min_vram_gb": 24, "quality": 4, "speed": 1, "notes": "Best local prose quality on a 24 GB GPU or 32 GB Mac; ideal for first drafts." },
+    { "tag": "llama3.3:70b", "label": "Llama 3.3 70B", "where": "local", "download_gb": 43, "min_ram_gb": 64, "min_vram_gb": 48, "quality": 5, "speed": 1, "notes": "Workstation class. Closest local feel to frontier prose." },
+    { "tag": "gemma4:cloud", "label": "Gemma 4 31B (Ollama cloud)", "where": "cloud", "download_gb": 0, "min_ram_gb": 0, "min_vram_gb": 0, "quality": 4, "speed": 4, "notes": "Runs on Ollama's servers through the same Ollama app: no download, needs `ollama signin`. Text leaves your machine." }
+  ]
+}

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/quibble-core", "crates/quibble-wasm", "crates/quibble-native", "crates/quibble-server"]
+# The Tauri app has heavy system dependencies (WebKitGTK etc.), so it is its own workspace.
+exclude = ["apps/quibble-app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/YOUR_USERNAME/quibble"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

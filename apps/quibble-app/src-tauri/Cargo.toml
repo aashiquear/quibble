@@ -1,0 +1,37 @@
+[package]
+name = "quibble-app"
+description = "Quibble desktop and mobile app (Windows, macOS, Linux, iOS, Android)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Own workspace: needs WebKitGTK/WebView2/etc., which the core workspace does not.
+[workspace]
+
+[lib]
+name = "quibble_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+quibble-core = { path = "../../../crates/quibble-core" }
+quibble-native = { path = "../../../crates/quibble-native" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+# The system-wide checker only exists on desktop.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-global-shortcut = "2"
+arboard = "3"
+enigo = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

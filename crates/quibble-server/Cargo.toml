@@ -1,0 +1,16 @@
+[package]
+name = "quibble-server"
+description = "Tiny local server: serves the Quibble UI in any browser and exposes the core over HTTP. Used for development and as a no-install way to try Quibble."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "quibble-server"
+path = "src/main.rs"
+
+[dependencies]
+quibble-core = { path = "../quibble-core" }
+quibble-native = { path = "../quibble-native" }
+serde_json = "1"
+tiny_http = "0.12"
