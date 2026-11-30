@@ -58,8 +58,11 @@ cargo tauri build      # make an installer
 
 - macOS asks for *Accessibility* permission the first time (System Settings → Privacy &
   Security → Accessibility) because Quibble sends copy/paste keystrokes.
-- Linux/Wayland: synthetic keystrokes are restricted by some compositors. If the pop-up
-  says "Nothing selected", copy the text yourself first, or run under X11.
+- Linux/Wayland: Quibble cannot send keystrokes to other apps, so it reads whatever text
+  is highlighted. Some apps do not share their highlighted text; in those, press Ctrl+C
+  first and then the shortcut. If Quibble picks the wrong one, the pop-up has a
+  **Use copied text instead** / **Use highlighted text instead** link. **Replace** puts
+  the corrected text on the clipboard and you paste it with Ctrl+V.
 
 ## 5. Phone and tablet
 
