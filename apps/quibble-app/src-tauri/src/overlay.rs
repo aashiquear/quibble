@@ -4,7 +4,12 @@
 //! macOS and Linux and needs no per-app integration:
 //!
 //!   1. You select text in any application and press Ctrl+Shift+Q (⌘+Shift+Q on macOS).
-//!   2. Quibble sends that app a "copy" keystroke and reads the clipboard.
+//!   2. Quibble sends that app a "copy" keystroke and reads the clipboard. On Linux it
+//!      can also read the highlighted text (primary selection) directly. On Wayland,
+//!      where synthetic keystrokes do not reach other apps, it reads the highlighted
+//!      text — or, for apps that do not publish one, whatever you copied with Ctrl+C —
+//!      just after the pop-up takes focus, and "Replace" copies the new text for you
+//!      to paste.
 //!   3. A small, always-on-top, semi-transparent pop-up (`ui/overlay.html`) shows
 //!      the issues, a corrected version and tone rewrites.
 //!   4. "Replace" puts the new text on the clipboard and sends "paste" back.
@@ -28,6 +33,18 @@ pub struct OverlayState {
     text: Mutex<String>,
     /// What was on the clipboard before we borrowed it.
     saved_clipboard: Mutex<Option<String>>,
+    /// The other candidate (copied vs highlighted text) the pop-up can switch to.
+    alt: Mutex<Option<AltText>>,
+    /// What the highlight and the clipboard held last time, to tell which one is new.
+    last_primary: Mutex<String>,
+    last_clipboard: Mutex<String>,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct AltText {
+    /// "clipboard" or "selection"
+    kind: &'static str,
+    text: String,
 }
 
 #[cfg(target_os = "macos")]
@@ -49,6 +66,61 @@ fn chord(letter: char) -> Result<(), String> {
         .key(MOD_KEY, Direction::Release)
         .map_err(|e| e.to_string())?;
     result
+}
+
+/// True in a Wayland session, where keystrokes Quibble synthesises do not reach other apps.
+fn wayland_session() -> bool {
+    cfg!(target_os = "linux")
+        && (std::env::var_os("WAYLAND_DISPLAY").is_some()
+            || std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland"))
+}
+
+/// Linux keeps whatever text is highlighted in a "primary selection" that can be read
+/// directly, with no copy keystroke. GTK must be used from the main thread.
+#[cfg(target_os = "linux")]
+mod linux {
+    use gtk::gdk;
+    use std::sync::mpsc;
+    use std::time::Duration;
+    use tauri::AppHandle;
+
+    /// The highlighted text, or an empty string. On Wayland the compositor only hands
+    /// this to the focused app, so read it once one of Quibble's windows has focus.
+    pub fn primary_selection(app: &AppHandle) -> String {
+        read(app, false)
+    }
+
+    /// The copied text (Ctrl+C), or an empty string. Same focus rule on Wayland.
+    pub fn clipboard(app: &AppHandle) -> String {
+        read(app, true)
+    }
+
+    fn read(app: &AppHandle, clipboard: bool) -> String {
+        let (tx, rx) = mpsc::channel();
+        let queued = app.run_on_main_thread(move || {
+            let which = if clipboard {
+                gdk::SELECTION_CLIPBOARD
+            } else {
+                gdk::SELECTION_PRIMARY
+            };
+            gtk::Clipboard::get(&which).request_text(move |_, text| {
+                let _ = tx.send(text.map(|t| t.to_string()).unwrap_or_default());
+            });
+        });
+        if queued.is_err() {
+            return String::new();
+        }
+        rx.recv_timeout(Duration::from_millis(400))
+            .unwrap_or_default()
+    }
+
+    pub fn set_clipboard(app: &AppHandle, text: String) {
+        let _ = app.run_on_main_thread(move || {
+            let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+            clipboard.set_text(&text);
+            clipboard.store();
+        });
+    }
 }
 
 /// Copy the current selection of the frontmost app and return it.
@@ -91,7 +163,17 @@ fn restore_clipboard(state: &OverlayState) {
 
 fn show_overlay(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<OverlayState>();
-    let text = capture_selection(&state)?;
+    *state.alt.lock().unwrap() = None;
+    #[allow(unused_mut)]
+    let mut text = String::new();
+    if !wayland_session() {
+        text = capture_selection(&state)?;
+        // an app that ignored the copy keystroke may still expose its highlighted text
+        #[cfg(target_os = "linux")]
+        if text.trim().is_empty() {
+            text = linux::primary_selection(app);
+        }
+    }
     *state.text.lock().unwrap() = text.clone();
 
     let window = match app.get_webview_window("overlay") {
@@ -118,6 +200,45 @@ fn show_overlay(app: &AppHandle) -> Result<(), String> {
     }
     let _ = window.show();
     let _ = window.set_focus();
+    // Wayland: Quibble cannot send a copy keystroke, and the highlighted and copied text
+    // only become readable once the pop-up has focus. Not every app publishes its
+    // highlighted text, so the clipboard (the user pressing Ctrl+C first) is the fallback.
+    #[cfg(target_os = "linux")]
+    if wayland_session() {
+        let (mut primary, mut copied) = (String::new(), String::new());
+        for _ in 0..16 {
+            std::thread::sleep(Duration::from_millis(75));
+            if !window.is_focused().unwrap_or(false) {
+                continue;
+            }
+            primary = linux::primary_selection(app);
+            copied = linux::clipboard(app);
+            if !primary.trim().is_empty() || !copied.trim().is_empty() {
+                break;
+            }
+        }
+        let mut last_primary = state.last_primary.lock().unwrap();
+        let mut last_copied = state.last_clipboard.lock().unwrap();
+        let primary_new = !primary.trim().is_empty() && primary != *last_primary;
+        let copied_new = !copied.trim().is_empty() && copied != *last_copied;
+        // Prefer whichever changed since the last check; the highlight wins a tie.
+        let use_copied = !primary_new && (copied_new || primary.trim().is_empty());
+        let (chosen, other, other_kind) = if use_copied {
+            (copied.clone(), primary.clone(), "selection")
+        } else {
+            (primary.clone(), copied.clone(), "clipboard")
+        };
+        if !other.trim().is_empty() && other != chosen {
+            *state.alt.lock().unwrap() = Some(AltText {
+                kind: other_kind,
+                text: other,
+            });
+        }
+        *last_primary = primary;
+        *last_copied = copied;
+        text = chosen;
+        *state.text.lock().unwrap() = text.clone();
+    }
     let _ = window.emit("overlay-text", text);
     Ok(())
 }
@@ -128,22 +249,45 @@ pub fn overlay_text(app: AppHandle) -> String {
     app.state::<OverlayState>().text.lock().unwrap().clone()
 }
 
-/// Paste `text` over the selection in the app the user came from.
+/// The other candidate text (Wayland only): what was copied if the pop-up shows the
+/// highlighted text, or the other way round.
 #[tauri::command]
-pub async fn overlay_replace(app: AppHandle, text: String) -> Result<(), String> {
+pub fn overlay_alt(app: AppHandle) -> Option<AltText> {
+    app.state::<OverlayState>().alt.lock().unwrap().clone()
+}
+
+/// The pop-up put `text` on the clipboard itself; do not mistake it for a new copy next time.
+#[tauri::command]
+pub fn overlay_copied(app: AppHandle, text: String) {
+    *app.state::<OverlayState>().last_clipboard.lock().unwrap() = text;
+}
+
+/// Paste `text` over the selection in the app the user came from. Returns `false` when
+/// Quibble could only put the text on the clipboard (Wayland) and the user must paste it.
+#[tauri::command]
+pub async fn overlay_replace(app: AppHandle, text: String) -> Result<bool, String> {
+    #[cfg(target_os = "linux")]
+    {
+        linux::set_clipboard(&app, text.clone());
+        *app.state::<OverlayState>().last_clipboard.lock().unwrap() = text.clone();
+        if wayland_session() {
+            return Ok(false);
+        }
+    }
     if let Some(w) = app.get_webview_window("overlay") {
         let _ = w.hide(); // focus returns to the previous app
     }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<OverlayState>();
         std::thread::sleep(Duration::from_millis(220));
+        #[cfg(not(target_os = "linux"))]
         arboard::Clipboard::new()
             .and_then(|mut c| c.set_text(text))
             .map_err(|e| e.to_string())?;
         chord('v')?;
         std::thread::sleep(Duration::from_millis(250));
         restore_clipboard(&state);
-        Ok(())
+        Ok(true)
     })
     .await
     .map_err(|e| e.to_string())?

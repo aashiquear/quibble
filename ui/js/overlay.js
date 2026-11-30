@@ -8,6 +8,17 @@ const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 let original = "";
 let showingOriginal = false;
 let suggestion = "";
+// Wayland: the other candidate (copied vs highlighted text) when Quibble had to guess.
+let alt = null;
+
+function showAlt() {
+  $("#alt").style.display = alt ? "" : "none";
+  if (alt) $("#alt").textContent = alt.kind === "clipboard" ? "Use copied text instead" : "Use highlighted text instead";
+}
+async function fetchAlt() {
+  alt = tauri ? await invoke("overlay_alt").catch(() => null) : null;
+  showAlt();
+}
 
 const settings = await getSettings();
 applyTheme(settings);
@@ -33,7 +44,7 @@ async function load(text) {
   original = text || "";
   if (!original.trim()) {
     $("#title").textContent = "Nothing selected";
-    $("#sub").textContent = "Select some text in any app, then press the shortcut again.";
+    $("#sub").textContent = "Select some text in any app, then press the shortcut again. If the app does not share its selection, copy the text first (Ctrl+C).";
     show("");
     return;
   }
@@ -46,8 +57,26 @@ async function load(text) {
   show(suggestion);
 }
 
-$("#replace").onclick = () => invoke("overlay_replace", { text: $("#text").textContent });
-$("#copy").onclick = () => copyText($("#text").textContent);
+$("#replace").onclick = async () => {
+  const pasted = await invoke("overlay_replace", { text: $("#text").textContent });
+  if (pasted === false) {
+    // Wayland: Quibble cannot type into other apps, so the text is on the clipboard instead.
+    $("#title").textContent = "Copied";
+    $("#sub").textContent = "Press Ctrl+V in your app to paste it over the selection.";
+    setTimeout(() => invoke("overlay_close"), 2200);
+  }
+};
+$("#copy").onclick = async () => {
+  const text = $("#text").textContent;
+  await copyText(text);
+  if (tauri) invoke("overlay_copied", { text });
+};
+$("#alt").onclick = async () => {
+  const next = alt;
+  alt = { kind: next.kind === "clipboard" ? "selection" : "clipboard", text: original };
+  showAlt();
+  await load(next.text);
+};
 $("#close").onclick = () => invoke("overlay_close");
 $("#original").onclick = () => {
   if (showingOriginal) return show(suggestion);
@@ -62,7 +91,8 @@ addEventListener("keydown", (e) => {
 });
 
 if (tauri) {
-  tauri.event.listen("overlay-text", (e) => load(e.payload));
+  tauri.event.listen("overlay-text", (e) => { fetchAlt(); load(e.payload); });
+  fetchAlt();
   load(await invoke("overlay_text"));
 } else {
   // opened in a plain browser for development

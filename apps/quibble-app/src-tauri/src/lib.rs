@@ -185,6 +185,8 @@ pub fn run() {
         open_notebook,
         overlay::overlay_text,
         overlay::overlay_replace,
+        overlay::overlay_alt,
+        overlay::overlay_copied,
         overlay::overlay_close
     ]);
     #[cfg(mobile)]

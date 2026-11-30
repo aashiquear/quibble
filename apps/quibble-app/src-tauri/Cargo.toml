@@ -30,6 +30,11 @@ tauri-plugin-global-shortcut = "2"
 arboard = "3"
 enigo = "0.3"
 
+# Linux reads the highlighted text (the "primary selection") through GTK, which works on
+# Wayland where synthetic copy keystrokes do not reach other apps.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+
 [profile.release]
 opt-level = "s"
 lto = true
